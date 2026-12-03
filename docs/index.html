@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnapMint: screenshots and annotation for Linux Mint</title>
+<meta name="description" content="Lightweight screenshot and annotation tool for Linux Mint (Cinnamon, X11). Capture a region, window or screen; add arrows, text, highlights and pixelation; save or copy.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%2387b158'/%3E%3Cpath d='M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f7f8f5; --fg: #1d2318; --muted: #5d6656; --card: #ffffff; --line: #dde3d6;
+    --accent: #5f8f2f; --accent-2: #87b158; --code-bg: #20261b; --code-fg: #e6efd9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14180f; --fg: #e6ecdd; --muted: #9aa58e; --card: #1c2216; --line: #2e3826;
+            --accent: #9cc96b; --accent-2: #87b158; --code-bg: #0c0f09; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, sans-serif;
+         background: var(--bg); color: var(--fg); }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; text-align: center; }
+  .logo { width: 64px; height: 64px; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); margin: 12px 0 8px; letter-spacing: -0.02em; }
+  .tag { font-size: 1.2rem; color: var(--muted); max-width: 620px; margin: 0 auto 28px; }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none;
+         border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #14180f; } }
+  .shot { margin: 24px auto 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+          box-shadow: 0 20px 50px -20px rgba(0,0,0,.35); max-width: 940px; }
+  .shot img { display: block; width: 100%; height: auto; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.7rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .ico { font-size: 1.5rem; line-height: 1; margin-bottom: 10px; display: block; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 18px 20px; border-radius: 10px; overflow-x: auto;
+        font: 15px/1.6 ui-monospace, "DejaVu Sans Mono", monospace; margin: 0 0 16px; }
+  code { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .92em; }
+  :not(pre) > code { background: var(--card); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+  ol.steps { padding-left: 1.2em; } ol.steps li { margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line);
+          border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  kbd { font: 600 .85em ui-monospace, monospace; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line);
+        border-bottom-width: 2px; background: var(--bg); white-space: nowrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .two img { width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: .9rem; text-align: center; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#87b158"/><path d="M9 13V9h4M23 13V9h-4M9 19v4h4M23 19v4h-4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+  <h1>SnapMint</h1>
+  <p class="tag">Press Print Screen, drag a box, mark it up, done. A lightweight screenshot and annotation tool for Linux Mint.</p>
+  <div class="btns">
+    <a class="btn primary" href="#install">Install</a>
+    <a class="btn" href="https://github.com/va3mw/snapmint">View on GitHub</a>
+  </div>
+  <div class="shot"><img src="images/editor.png" alt="SnapMint editor with arrows, numbered steps, a highlight and a pixelated API key" width="940" height="680"></div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Everything you need, nothing you don't</h2>
+    <p class="lead">One Python file, built on the GTK libraries Mint already ships with. No accounts, no uploads, no extra packages to install.</p>
+    <div class="grid">
+      <div class="card"><span class="ico">⬚</span><h3>Region, window, full screen</h3><p>Drag a box, click a window, or grab every monitor. Repeat the last region with one key.</p></div>
+      <div class="card"><span class="ico">➔</span><h3>Arrows, boxes, text</h3><p>Rectangles, ellipses, lines, arrows, freehand and text, with fill, width and drop shadows.</p></div>
+      <div class="card"><span class="ico">▦</span><h3>Pixelate private data</h3><p>Hide passwords, emails and API keys before you share a screenshot.</p></div>
+      <div class="card"><span class="ico">❶</span><h3>Numbered steps</h3><p>Click to drop 1, 2, 3 markers for how-to guides. They renumber themselves.</p></div>
+      <div class="card"><span class="ico">▌</span><h3>Highlighter and crop</h3><p>Mark up text like a real highlighter, then trim the capture to just what matters.</p></div>
+      <div class="card"><span class="ico">⎘</span><h3>Save or copy</h3><p>Auto-named PNG, JPG or BMP files, or straight to the clipboard to paste anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>Stays out of your way</h2>
+      <p class="lead">When you press <kbd>Print</kbd> the screen freezes exactly as it was. No dimming, no clutter: just a thin border and the selection size in pixels.</p>
+      <p>Click without dragging to capture the window under the cursor. <kbd>Enter</kbd> grabs the whole screen and <kbd>Esc</kbd> cancels.</p>
+    </div>
+    <img src="images/select.png" alt="Selecting a region with only a border and a 441 × 207 size label" width="820" height="520" loading="lazy">
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="lead">Linux Mint 21 or 22 with Cinnamon. No <code>sudo</code> required.</p>
+<pre>git clone https://github.com/va3mw/snapmint.git
+cd snapmint
+./install.sh</pre>
+    <ol class="steps">
+      <li>SnapMint is copied to <code>~/.local/share/snapmint</code> and added to your menu and to startup.</li>
+      <li>The installer asks whether to take over the <kbd>Print</kbd> keys from Cinnamon's screenshot tool, saving Cinnamon's original key settings first.</li>
+      <li>SnapMint starts. Look for its icon in the system tray.</li>
+    </ol>
+    <p>No git? Download the ZIP from the <a href="https://github.com/va3mw/snapmint">GitHub page</a> (green <b>Code</b> button), extract it and run <code>./install.sh</code>.</p>
+    <p>On other Ubuntu-based X11 desktops, install the libraries first:</p>
+<pre>sudo apt install python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0 \
+  gir1.2-keybinder-3.0 gir1.2-wnck-3.0 gir1.2-notify-0.7 gir1.2-xapp-1.0</pre>
+    <p>To remove it and give the keys back to Cinnamon, run <code>./uninstall.sh</code>. To update, run <code>git pull &amp;&amp; ./install.sh</code>.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Shortcuts</h2>
+    <p class="lead">Capture from anywhere, then annotate with single-key tools.</p>
+    <div class="two" style="align-items:start">
+      <table>
+        <tr><th>Capture</th><th>Key</th></tr>
+        <tr><td>Region</td><td><kbd>Print</kbd></td></tr>
+        <tr><td>Last region again</td><td><kbd>Shift</kbd>+<kbd>Print</kbd></td></tr>
+        <tr><td>Active window</td><td><kbd>Alt</kbd>+<kbd>Print</kbd></td></tr>
+        <tr><td>Full screen</td><td><kbd>Ctrl</kbd>+<kbd>Print</kbd></td></tr>
+        <tr><td>Save / copy</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>C</kbd></td></tr>
+        <tr><td>Undo / redo</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td></tr>
+      </table>
+      <table>
+        <tr><th>Editor tool</th><th>Key</th></tr>
+        <tr><td>Rectangle / ellipse</td><td><kbd>R</kbd> / <kbd>E</kbd></td></tr>
+        <tr><td>Line / arrow</td><td><kbd>L</kbd> / <kbd>A</kbd></td></tr>
+        <tr><td>Freehand / text</td><td><kbd>F</kbd> / <kbd>T</kbd></td></tr>
+        <tr><td>Highlighter / pixelate</td><td><kbd>H</kbd> / <kbd>O</kbd></td></tr>
+        <tr><td>Step counter / crop</td><td><kbd>I</kbd> / <kbd>C</kbd></td></tr>
+        <tr><td>Select / move</td><td><kbd>Esc</kbd></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  SnapMint is free software under the <a href="https://github.com/va3mw/snapmint/blob/main/LICENSE">MIT License</a>.
+  It is an independent project inspired by Windows screenshot tools and is not affiliated with Greenshot or Linux Mint.
+</footer>
+</body>
+</html>
